@@ -894,7 +894,13 @@ export function AppProvider({ children }) {
     const mql = window.matchMedia('(prefers-color-scheme: dark)')
     const resolve = () => (theme === 'system' ? (mql.matches ? 'dark' : 'light') : theme)
 
-    const apply = () => document.documentElement.setAttribute('data-theme', resolve())
+    const apply = () => {
+      const resolved = resolve()
+      document.documentElement.setAttribute('data-theme', resolved)
+      // iOS 状态栏 / 浏览器顶栏底色跟随当前主题
+      const tc = document.querySelector('meta[name="theme-color"]')
+      if (tc) tc.setAttribute('content', resolved === 'dark' ? '#08181E' : '#F2F8FA')
+    }
     apply()
 
     if (theme !== 'system') return
